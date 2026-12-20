@@ -521,6 +521,15 @@ export const SERVICE_PLANETS: PlanetConfig[] = [
         url: 'https://joy-craft.pages.dev/',
         ctaLabel: 'زيارة الموقع',
       },
+      {
+        id: 'biz-jordan-trails-website',
+        src: '/assets/aistudio/1797724376019_2c75c315.jpg',
+        title: 'موقع Jordan Trails التفاعلي',
+        description:
+          'تجربة سياحية تفاعلية ثنائية اللغة لرحلات الأردن مع حجز فوري عبر واتساب.',
+        url: 'https://jordan-trails.pages.dev/',
+        ctaLabel: 'زيارة الموقع',
+      },
     ],
     cvSamples: [
       {

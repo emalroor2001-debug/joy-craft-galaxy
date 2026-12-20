@@ -120,7 +120,7 @@ export function PortfolioShowcase({ planet, supabaseItems = [] }: PortfolioShowc
   }, [matchingRemote, planet.cvSamples, planet.galleryImages, planet.id]);
 
   const lightboxImages = useMemo(
-    () => [...mergedGallery, ...mergedCvSamples],
+    () => [...mergedGallery, ...mergedCvSamples].filter((item) => Boolean(item.src)),
     [mergedGallery, mergedCvSamples]
   );
 
@@ -196,8 +196,21 @@ export function PortfolioShowcase({ planet, supabaseItems = [] }: PortfolioShowc
                     <span>المواقع الإلكترونية التفاعلية:</span>
                   </div>
 
-                  {mergedGallery.map((item, index) => {
+                  {mergedGallery.map((item) => {
                     const isFailed = Boolean(failedImages[item.id]);
+                    const hasImage = Boolean(item.src);
+                    const lightboxIndex = hasImage
+                      ? lightboxImages.findIndex((entry) => entry.id === item.id)
+                      : -1;
+                    let hostLabel = '';
+                    if (!hasImage && item.url) {
+                      try {
+                        hostLabel = new URL(item.url).hostname;
+                      } catch {
+                        hostLabel = '';
+                      }
+                    }
+
                     return (
                       <div
                         key={item.id}
@@ -208,45 +221,72 @@ export function PortfolioShowcase({ planet, supabaseItems = [] }: PortfolioShowc
                           boxShadow: `inset 0 1px 1px rgba(255, 255, 255, 0.22), inset 0 -3px 10px rgba(10, 6, 26, 0.65), 0 10px 26px rgba(4, 3, 14, 0.58), 0 0 22px ${planet.primaryColor}2E`,
                         }}
                       >
-                        <button
-                          type="button"
-                          onClick={() => {
-                            spaceAudio.playClickChime();
-                            setSelectedIndex(index);
-                          }}
-                          aria-label={`معاينة ${item.title}`}
-                          className="relative w-full h-40 sm:w-28 sm:h-auto sm:aspect-[3/4] shrink-0 rounded-xl overflow-hidden bg-[#120D28] border border-white/15 cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-300"
-                        >
-                          {isFailed ? (
-                            <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 p-2 text-center text-slate-200">
-                              <ImageOff className="w-6 h-6" />
-                              <span className="text-[11px] font-medium">تعذر تحميل الصورة</span>
-                            </div>
-                          ) : (
-                            <img
-                              src={item.src}
-                              alt={item.title}
-                              loading="lazy"
-                              referrerPolicy="no-referrer"
-                              onError={() => markImageFailed(item.id)}
-                              className="w-full h-full object-cover object-[center_32%] transition-transform duration-300 group-hover:scale-105"
-                            />
-                          )}
+                        {hasImage ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (lightboxIndex >= 0) {
+                                spaceAudio.playClickChime();
+                                setSelectedIndex(lightboxIndex);
+                              }
+                            }}
+                            aria-label={`معاينة ${item.title}`}
+                            className="relative w-full h-40 sm:w-28 sm:h-auto sm:aspect-[3/4] shrink-0 rounded-xl overflow-hidden bg-[#120D28] border border-white/15 cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-300"
+                          >
+                            {isFailed ? (
+                              <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 p-2 text-center text-slate-200">
+                                <ImageOff className="w-6 h-6" />
+                                <span className="text-[11px] font-medium">تعذر تحميل الصورة</span>
+                              </div>
+                            ) : (
+                              <img
+                                src={item.src}
+                                alt={item.title}
+                                loading="lazy"
+                                referrerPolicy="no-referrer"
+                                onError={() => markImageFailed(item.id)}
+                                className="w-full h-full object-cover object-[center_32%] transition-transform duration-300 group-hover:scale-105"
+                              />
+                            )}
 
-                          <span
+                            <span
+                              aria-hidden="true"
+                              className="absolute top-1.5 left-1.5 w-7 h-7 rounded-lg flex items-center justify-center text-white/95 transition-transform duration-200 group-hover:scale-110"
+                              style={{
+                                background: 'rgba(13, 10, 32, 0.78)',
+                                border: `1px solid ${planet.rimColor}59`,
+                              }}
+                            >
+                              <ZoomIn
+                                className="w-3.5 h-3.5"
+                                style={{ color: planet.highlightColor }}
+                              />
+                            </span>
+                          </button>
+                        ) : (
+                          <div
                             aria-hidden="true"
-                            className="absolute top-1.5 left-1.5 w-7 h-7 rounded-lg flex items-center justify-center text-white/95 transition-transform duration-200 group-hover:scale-110"
+                            className="relative w-full h-24 sm:w-28 sm:h-auto sm:aspect-[3/4] shrink-0 rounded-xl overflow-hidden flex flex-col items-center justify-center gap-2 p-3 text-center"
                             style={{
-                              background: 'rgba(13, 10, 32, 0.78)',
-                              border: `1px solid ${planet.rimColor}59`,
+                              background:
+                                'radial-gradient(circle at 30% 25%, rgba(254, 240, 138, 0.28) 0%, rgba(180, 83, 9, 0.35) 55%, rgba(18, 13, 40, 0.95) 100%)',
+                              border: `1px solid ${planet.rimColor}4D`,
                             }}
                           >
-                            <ZoomIn
-                              className="w-3.5 h-3.5"
+                            <Globe
+                              className="w-8 h-8"
                               style={{ color: planet.highlightColor }}
                             />
-                          </span>
-                        </button>
+                            {hostLabel && (
+                              <span
+                                dir="ltr"
+                                className="text-[10px] font-medium text-amber-100/90 break-all leading-tight"
+                              >
+                                {hostLabel}
+                              </span>
+                            )}
+                          </div>
+                        )}
 
                         <div className="flex flex-col justify-between min-w-0 flex-1 gap-2">
                           <div>
@@ -301,16 +341,20 @@ export function PortfolioShowcase({ planet, supabaseItems = [] }: PortfolioShowc
                   </div>
 
                   <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-                    {mergedCvSamples.map((cv, cvIndex) => {
+                    {mergedCvSamples.map((cv) => {
                       const isFailed = Boolean(failedImages[cv.id]);
-                      const lightboxIndex = mergedGallery.length + cvIndex;
+                      const lightboxIndex = lightboxImages.findIndex(
+                        (entry) => entry.id === cv.id
+                      );
                       return (
                         <button
                           key={cv.id}
                           type="button"
                           onClick={() => {
-                            spaceAudio.playClickChime();
-                            setSelectedIndex(lightboxIndex);
+                            if (lightboxIndex >= 0) {
+                              spaceAudio.playClickChime();
+                              setSelectedIndex(lightboxIndex);
+                            }
                           }}
                           className="group relative flex flex-col rounded-2xl p-2 text-right cursor-pointer transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-amber-300"
                           style={{
