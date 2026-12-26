@@ -8,6 +8,9 @@ import {
   type PlanetConfig,
 } from '../data/planets';
 
+const CUSTOMER_NAME_MAX_LENGTH = 80;
+const NOTES_MAX_LENGTH = 1000;
+
 interface WhatsAppOrderModalProps {
   planet: PlanetConfig;
   exploredCount: number;
@@ -85,7 +88,6 @@ export function WhatsAppOrderModal({
         </div>
 
         <div className="space-y-4 pt-4">
-          {/* Discount Status Banner */}
           {hasDiscount ? (
             <div className="flex items-center gap-2.5 p-3 rounded-2xl bg-amber-400/12 border border-amber-300/35 text-xs text-amber-200">
               <Gift className="w-4 h-4 text-amber-300 shrink-0" />
@@ -104,7 +106,6 @@ export function WhatsAppOrderModal({
             </div>
           )}
 
-          {/* Customer Name */}
           <div>
             <label htmlFor="jc-order-name" className="block text-xs font-semibold text-slate-200 mb-1.5">
               الاسم الكريم <span className="text-rose-400">*</span>
@@ -112,6 +113,8 @@ export function WhatsAppOrderModal({
             <input
               id="jc-order-name"
               type="text"
+              autoComplete="name"
+              maxLength={CUSTOMER_NAME_MAX_LENGTH}
               value={customerName}
               onChange={(e) => {
                 setCustomerName(e.target.value);
@@ -121,13 +124,12 @@ export function WhatsAppOrderModal({
               className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white/8 border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-violet-400"
             />
             {showNameHint && (
-              <p className="text-[11px] text-rose-300 mt-1">
+              <p role="alert" className="text-[11px] text-rose-300 mt-1">
                 يرجى كتابة اسمك لإرسال الطلب عبر واتساب.
               </p>
             )}
           </div>
 
-          {/* Notes */}
           <div>
             <label htmlFor="jc-order-notes" className="block text-xs font-semibold text-slate-200 mb-1.5">
               تفاصيل المشروع أو الملاحظات
@@ -135,14 +137,22 @@ export function WhatsAppOrderModal({
             <textarea
               id="jc-order-notes"
               rows={3}
+              maxLength={NOTES_MAX_LENGTH}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="اكتب فكرتك، الاسم المطلوب في القصة، نوع المناسبة، أو أي تفاصيل تفضلها..."
               className="w-full px-3.5 py-2.5 rounded-xl bg-white/8 border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-violet-400 resize-none"
             />
+            <div className="mt-1 flex items-center justify-between gap-3 text-[10px] text-slate-400">
+              <span>حد أقصى 1000 حرف</span>
+              <span dir="ltr">{notes.length}/{NOTES_MAX_LENGTH}</span>
+            </div>
           </div>
 
-          {/* Actions */}
+          <p className="text-[11px] leading-5 text-slate-300">
+            لن يحفظ الموقع هذه البيانات؛ عند المتابعة ستُضمّن في الرسالة التي تفتحها عبر WhatsApp.
+          </p>
+
           <div className="flex items-center gap-2.5 pt-1">
             <a
               href={whatsappUrl}

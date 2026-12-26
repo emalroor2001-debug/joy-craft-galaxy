@@ -1,1 +1,2 @@
-/* /index.html 200
+# No catch-all SPA rewrite: the site has one public route and hash-based admin navigation.
+# Cloudflare Pages serves public/404.html with HTTP 404 for unknown paths.

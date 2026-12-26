@@ -233,6 +233,23 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const robotsMeta = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    const originalTitle = document.title;
+    const originalRobots = robotsMeta?.content;
+    if (isAdminRoute) {
+      document.title = 'لوحة الإدارة متوقفة مؤقتًا | Joy Craft';
+      robotsMeta?.setAttribute('content', 'noindex,nofollow');
+    } else {
+      document.title = 'Joy Craft Galaxy | مجرة جوي كرافت للإبداع';
+      robotsMeta?.setAttribute('content', 'index,follow,max-image-preview:large');
+    }
+    return () => {
+      document.title = originalTitle;
+      if (robotsMeta && originalRobots) robotsMeta.setAttribute('content', originalRobots);
+    };
+  }, [isAdminRoute]);
+
+  useEffect(() => {
     let active = true;
     fetchPortfolioItems()
       .then((items) => {
@@ -297,7 +314,6 @@ export default function App() {
     return (
       <AdminPage
         onBackToGalaxy={navigateBackToGalaxy}
-        onItemsChanged={setSupabaseItems}
       />
     );
   }

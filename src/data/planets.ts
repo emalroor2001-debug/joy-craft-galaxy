@@ -73,14 +73,16 @@ export function buildFormattedWhatsAppUrl(params: {
   notes: string;
   hasDiscount: boolean;
 }): string {
+  const safeName = params.customerName.trim().slice(0, 80);
+  const safeNotes = params.notes.trim().slice(0, 1000);
   const lines = [
     `مرحباً استوديو Joy Craft (جوي كرافت) ✨`,
     `أرغب في طلب خدمة: ${params.planetName} — ${params.serviceName}`,
-    `الاسم: ${params.customerName.trim() || 'عميل Joy Craft'}`,
+    `الاسم: ${safeName || 'عميل Joy Craft'}`,
   ];
 
-  if (params.notes.trim()) {
-    lines.push(`التفاصيل والملاحظات: ${params.notes.trim()}`);
+  if (safeNotes) {
+    lines.push(`التفاصيل والملاحظات: ${safeNotes}`);
   }
 
   if (params.hasDiscount) {
